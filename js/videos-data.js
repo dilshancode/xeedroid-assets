@@ -1,14 +1,46 @@
 /**
  * XEEDROID Official Long Video Library
- * Strictly curated modern tutorials only (older discontinued/Sinhala vlogs removed).
- * Automatically updates when new tutorials are uploaded.
+ * Strictly curated modern tutorials only.
+ * Automatically synced from YouTube on 2026-12-11T22:31:50.359Z.
  */
 window.XEEDROID_ARCHIVE_VIDEOS = [
+  {
+    "id": "DUXZG-W7V9s",
+    "title": "Don't Buy Valorant Points Until You Watch This!",
+    "date": "Dec 11, 2026",
+    "relativeDate": "8h ago",
+    "timestamp": 1796999425000,
+    "thumbnail": "https://i.ytimg.com/vi/DUXZG-W7V9s/hqdefault.jpg"
+  },
+  {
+    "id": "1T1QibpF4kY",
+    "title": "How to Free Up Space in Premiere Pro #shorts #tutorial #premierepro #windows11 #youtubeshorts #pc",
+    "date": "Jan 10, 2026",
+    "relativeDate": "10mo ago",
+    "timestamp": 1768059004000,
+    "thumbnail": "https://i.ytimg.com/vi/1T1QibpF4kY/hqdefault.jpg"
+  },
+  {
+    "id": "8Aw1LzC8XbI",
+    "title": "How to Create a Virtual Hard Disk on Windows 11 #windows #windows11 #youtubeshorts #shorts #pc",
+    "date": "Dec 29, 2025",
+    "relativeDate": "10mo ago",
+    "timestamp": 1767038408000,
+    "thumbnail": "https://i.ytimg.com/vi/8Aw1LzC8XbI/hqdefault.jpg"
+  },
+  {
+    "id": "Q7naqeyBkdk",
+    "title": "How To FIX Internet Connection Issues in Windows 11 #windows11 #youtubeshorts #shorts #pc",
+    "date": "Dec 16, 2025",
+    "relativeDate": "11mo ago",
+    "timestamp": 1765915222000,
+    "thumbnail": "https://i.ytimg.com/vi/Q7naqeyBkdk/hqdefault.jpg"
+  },
   {
     "id": "tuZVUo31Cd0",
     "title": "Windows 11 AI Is Bloat: Here’s How To Remove It",
     "date": "Jul 29, 2026",
-    "relativeDate": "3mo ago",
+    "relativeDate": "4mo ago",
     "timestamp": 1785333600000,
     "thumbnail": "https://i.ytimg.com/vi/tuZVUo31Cd0/hqdefault.jpg"
   },
@@ -16,7 +48,7 @@ window.XEEDROID_ARCHIVE_VIDEOS = [
     "id": "-v_j8xDO8EI",
     "title": "How to Delete Undeletable Files or Folders",
     "date": "Jan 8, 2026",
-    "relativeDate": "10mo ago",
+    "relativeDate": "11mo ago",
     "timestamp": 1767880800000,
     "thumbnail": "https://i.ytimg.com/vi/-v_j8xDO8EI/hqdefault.jpg"
   },
@@ -24,7 +56,7 @@ window.XEEDROID_ARCHIVE_VIDEOS = [
     "id": "7kMYTc2KLb0",
     "title": "I Install Windows 11 on Unsupported PC (No Reinstall)",
     "date": "Dec 23, 2025",
-    "relativeDate": "10mo ago",
+    "relativeDate": "11mo ago",
     "timestamp": 1766512800000,
     "thumbnail": "https://i.ytimg.com/vi/7kMYTc2KLb0/hqdefault.jpg"
   },
@@ -32,7 +64,7 @@ window.XEEDROID_ARCHIVE_VIDEOS = [
     "id": "1y2HNUK2fbc",
     "title": "Affinity Designer: The Photoshop Alternative You NEED",
     "date": "Dec 18, 2025",
-    "relativeDate": "10mo ago",
+    "relativeDate": "11mo ago",
     "timestamp": 1766080800000,
     "thumbnail": "https://i.ytimg.com/vi/1y2HNUK2fbc/hqdefault.jpg"
   },
@@ -40,7 +72,7 @@ window.XEEDROID_ARCHIVE_VIDEOS = [
     "id": "WwqtxU7eePE",
     "title": "The Easiest Way to Download Official Windows 11 25H2 ISO",
     "date": "Dec 10, 2025",
-    "relativeDate": "11mo ago",
+    "relativeDate": "1y ago",
     "timestamp": 1765389600000,
     "thumbnail": "https://i.ytimg.com/vi/WwqtxU7eePE/hqdefault.jpg"
   },
