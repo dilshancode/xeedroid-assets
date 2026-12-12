@@ -85,7 +85,10 @@
     }
 
     async init() {
-      // 1. Initial render with full 27 long videos archive
+      // 0. Hydrate any previously synced live videos from localStorage before initial render
+      this.hydrateCachedLiveVideos();
+
+      // 1. Initial render with full archive + cached live videos
       this.render();
 
       // 2. Setup sorting and pagination listeners
@@ -93,6 +96,38 @@
 
       // 3. Auto-fetch in background to check if any new video was uploaded
       await this.checkForNewUploads();
+    }
+
+    parsePublishedTimestamp(dateString) {
+      if (!dateString) return Date.now();
+      let normalized = String(dateString).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(normalized)) {
+        normalized = normalized.replace(' ', 'T') + 'Z';
+      }
+      const parsed = new Date(normalized).getTime();
+      return isNaN(parsed) ? Date.now() : parsed;
+    }
+
+    hydrateCachedLiveVideos() {
+      try {
+        const raw = localStorage.getItem('xeedroid_live_videos_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.videos) && parsed.videos.length) {
+          this.mergeLiveVideos(parsed.videos, false);
+        }
+      } catch (e) {}
+    }
+
+    saveCachedLiveVideos(liveList) {
+      try {
+        if (!liveList || !liveList.length) return;
+        localStorage.setItem('xeedroid_live_videos_v1', JSON.stringify({
+          timestamp: Date.now(),
+          videos: liveList
+        }));
+        localStorage.setItem('xeedroid_last_feed_sync', Date.now().toString());
+      } catch (e) {}
     }
 
     // Sort videos by timestamp/date
@@ -109,15 +144,16 @@
     // Check YouTube live feed for newly published videos
     async checkForNewUploads() {
       try {
-        // Fast Cache Guard: If checked within last 15 minutes, skip external network call
+        // Fast Cache Guard: If checked within last 15 minutes and cached videos exist, skip external network call
         const lastSync = localStorage.getItem('xeedroid_last_feed_sync');
-        if (lastSync && Date.now() - parseInt(lastSync, 10) < 15 * 60 * 1000) {
+        const hasCached = localStorage.getItem('xeedroid_live_videos_v1');
+        if (lastSync && hasCached && Date.now() - parseInt(lastSync, 10) < 15 * 60 * 1000) {
           return;
         }
 
         const rawFeedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${this.channelId}`;
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500); // 2.5s maximum timeout
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
 
         let xmlText = '';
         try {
@@ -131,20 +167,21 @@
 
         if (!xmlText) {
           const altController = new AbortController();
-          const altTimeoutId = setTimeout(() => altController.abort(), 2000);
+          const altTimeoutId = setTimeout(() => altController.abort(), 5000);
           try {
             const altUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rawFeedUrl)}`;
             const r = await fetch(altUrl, { signal: altController.signal });
             clearTimeout(altTimeoutId);
             const d = await r.json();
             if (d.status === 'ok' && d.items) {
-              localStorage.setItem('xeedroid_last_feed_sync', Date.now().toString());
-              this.mergeLiveVideos(d.items.map(it => ({
+              const liveList = d.items.map(it => ({
                 id: it.guid.replace('yt:video:', ''),
                 title: it.title,
                 publishedAt: it.pubDate,
                 link: it.link,
-              })));
+              }));
+              this.saveCachedLiveVideos(liveList);
+              this.mergeLiveVideos(liveList, true);
               return;
             }
           } catch (e) {
@@ -164,29 +201,34 @@
             const title = titleEl ? titleEl.textContent.trim() : '';
             const pubEl = entry.querySelector('published');
             const publishedAt = pubEl ? pubEl.textContent.trim() : '';
-            return { id: vidId, title: title, publishedAt: publishedAt };
-          });
-          this.mergeLiveVideos(liveList);
+            const linkEl = entry.querySelector('link');
+            const link = linkEl ? (linkEl.getAttribute('href') || '') : '';
+            return { id: vidId, title: title, publishedAt: publishedAt, link: link };
+          }).filter(item => item.id);
+          if (liveList.length) {
+            this.saveCachedLiveVideos(liveList);
+            this.mergeLiveVideos(liveList, true);
+          }
         }
       } catch (err) {
         console.warn('[XEEDROID] Live sync note:', err);
       }
     }
 
-    mergeLiveVideos(liveList) {
+    mergeLiveVideos(liveList, shouldRender = true) {
       if (!liveList || !liveList.length) return;
       let hasNew = false;
       const existingIds = new Set(this.videos.map(v => v.id));
 
       liveList.forEach(item => {
-        if (!existingIds.has(item.id) && !isExcluded(item)) {
-          const t = item.publishedAt ? new Date(item.publishedAt).getTime() : Date.now();
-          const d = item.publishedAt ? new Date(item.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent';
+        if (item.id && !existingIds.has(item.id) && !isExcluded(item)) {
+          const t = this.parsePublishedTimestamp(item.publishedAt);
+          const d = new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
           this.videos.unshift({
             id: item.id,
             title: item.title,
             date: d,
-            relativeDate: timeAgo(item.publishedAt),
+            relativeDate: timeAgo(new Date(t).toISOString()),
             timestamp: t,
             thumbnail: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`
           });
@@ -195,7 +237,7 @@
         }
       });
 
-      if (hasNew) {
+      if (hasNew && shouldRender) {
         this.render();
       }
     }
