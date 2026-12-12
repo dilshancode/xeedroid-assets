@@ -46,6 +46,14 @@ body {
 }
 
 [data-theme="light"] body,
+.light body,
+[data-theme="light"] .font-code,
+.light .font-code {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+[data-theme="light"] body,
 .light body {
   background-color: var(--bg-primary);
   background-image: 

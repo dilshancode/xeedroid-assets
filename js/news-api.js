@@ -62,6 +62,50 @@
   let loadedArticlesMap = {};
   let pollIntervalId = null;
 
+  function sanitizeUrl(url, fallback) {
+    const fb = fallback !== undefined ? fallback : '#';
+    if (!url || typeof url !== 'string') return fb;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+      return escapeHTML(trimmed);
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return escapeHTML(parsed.href);
+      }
+    } catch (e) {}
+    return fb;
+  }
+
+  function sanitizeHTML(html) {
+    if (!html) return '';
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(html), 'text/html');
+      doc.querySelectorAll('script, iframe, object, embed, form, style, link, meta, base, svg').forEach(el => el.remove());
+      doc.body.querySelectorAll('*').forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = (attr.value || '').trim().toLowerCase();
+          if (name.startsWith('on') || name === 'srcdoc') {
+            el.removeAttribute(attr.name);
+          } else if ((name === 'href' || name === 'src' || name === 'action' || name === 'xlink:href') &&
+                     (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:'))) {
+            el.removeAttribute(attr.name);
+          }
+        });
+        if (el.tagName === 'A') {
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+      return doc.body.innerHTML;
+    } catch (e) {
+      return escapeHTML(String(html));
+    }
+  }
+
   function escapeHTML(str) {
     if (!str) return '';
     return String(str)
@@ -329,11 +373,11 @@
     const sourceEsc = escapeHTML(article.source || 'XEEDROID');
     const authorEsc = escapeHTML(article.author || sourceEsc);
     const timeEsc = escapeHTML(article.timeLabel || 'Recently');
-    const linkEsc = article.link || '#';
-    const imgEsc = article.image;
+    const linkEsc = sanitizeUrl(article.link, '#');
+    const imgEsc = sanitizeUrl(article.image, '');
 
-    let rawContent = article.content || article.description || '';
-    rawContent = rawContent.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+    let rawContent = sanitizeHTML(article.content || article.description || '');
+
 
     inlineContainer.innerHTML = `
       <div style="padding: var(--space-lg) 0 var(--space-4xl); max-width: 760px; margin: 0 auto;">
@@ -471,8 +515,8 @@
     const descEsc = escapeHTML(article.description);
     const sourceEsc = escapeHTML(article.source);
     const timeEsc = escapeHTML(article.timeLabel);
-    const imgEsc = article.image;
-    const linkEsc = article.link || '#';
+    const imgEsc = sanitizeUrl(article.image, '');
+    const linkEsc = sanitizeUrl(article.link, '#');
     
     // Always detect Movies & TV dynamically at render time
     let cat = (article.category || 'news').toLowerCase();
@@ -552,8 +596,8 @@
     const descEsc = escapeHTML(article.description);
     const sourceEsc = escapeHTML(article.source || 'TECH PUBLICATION');
     const timeEsc = escapeHTML(article.timeLabel || 'Recently');
-    const imgEsc = article.image;
-    const linkEsc = article.link || '#';
+    const imgEsc = sanitizeUrl(article.image, '');
+    const linkEsc = sanitizeUrl(article.link, '#');
     const cat = article.category || 'windows';
     const catLabel = article.categoryLabel ? article.categoryLabel.toUpperCase() : getCategoryLabel(cat);
     const fallbackImg = getCategoryFallback(cat, article.title, article.source);

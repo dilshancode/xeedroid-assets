@@ -1769,6 +1769,33 @@ html.dark body .text-gradient-purple {
     transform: none !important;
     will-change: auto;
   }
+  .creator-grid, .creator-profile-left, .about-layout-grid, .about-layout-grid > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .creator-qr-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .creator-qr-card > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .creator-banner-box, .lead-article-card, .dispatch-mini-card, .topic-cluster-card {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+  .about-layout-grid .btn-subscribe-cta, .creator-section .btn-subscribe-cta {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    height: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

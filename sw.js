@@ -3,7 +3,7 @@
  * High-performance caching for offline support, icons, images, CSS, scripts, and pages.
  */
 
-const CACHE_NAME = 'xeedroid-cache-v11';
+const CACHE_NAME = 'xeedroid-cache-v12';
 
 // All critical assets to cache immediately upon installation
 const PRECACHE_ASSETS = [
@@ -59,8 +59,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Ignore non-GET requests and external origins (e.g. YouTube, Blogger APIs)
-  if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
+  // Ignore non-GET requests and external origins (e.g. YouTube, AdSense, RSS proxies, Blogger APIs)
+  if (request.method !== 'GET' || !url.protocol.startsWith('http') || url.origin !== self.location.origin) {
     return;
   }
 
@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse;
         }
         return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
@@ -98,7 +98,7 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       fetch(request, { cache: 'no-cache' }).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const clone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
@@ -112,7 +112,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
       fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const clone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
